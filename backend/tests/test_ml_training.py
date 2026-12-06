@@ -158,7 +158,22 @@ def test_evaluation_reports_required_metrics_and_confusion_matrix():
 
 
 def test_short_temporal_dataset_is_rejected_without_writing_an_artifact(tmp_path, monkeypatch):
-    dataset = Path(__file__).resolve().parents[2] / "ml" / "datasets" / "uci_online_retail_ii_churn.csv"
+    observed_dates = pd.date_range("2024-01-01", periods=4, freq="30D")
+    rows = []
+    for index in range(100):
+        churned = index % 2
+        rows.append({
+            "observed_at": observed_dates[index % len(observed_dates)].date().isoformat(),
+            "recency_days": 120 if churned else 15,
+            "purchase_count_365d": 1 if churned else 8,
+            "spend_cents_365d": 1000 if churned else 50000,
+            "avg_order_cents_365d": 1000 if churned else 6250,
+            "event_count_90d": 0,
+            "support_events_90d": 0,
+            "churned": churned,
+        })
+    dataset = tmp_path / "short-temporal.csv"
+    pd.DataFrame(rows).to_csv(dataset, index=False)
     output = tmp_path / "models"
     monkeypatch.setattr(sys, "argv", ["train.py", str(dataset), "--output", str(output)])
     with pytest.raises(SystemExit, match="label-horizon purges"):
