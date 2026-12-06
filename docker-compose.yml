@@ -1,0 +1,86 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: retainai
+      POSTGRES_USER: retainai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the ignored local .env file}
+    volumes:
+      - retainai-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retainai -d retainai"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql+psycopg://retainai:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the ignored local .env file}@db:5432/retainai
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in the ignored local .env file}
+      CORS_ORIGINS: '["http://localhost:5173","http://localhost:8080"]'
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      AI_PROVIDER: ${AI_PROVIDER:-disabled}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434/api/chat}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+      MODEL_ARTIFACT_DIR: /app/ml/models
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-}
+      CAMPAIGN_EMAIL_MODE: ${CAMPAIGN_EMAIL_MODE:-disabled}
+      CAMPAIGN_EMAIL_MAX_ATTEMPTS: ${CAMPAIGN_EMAIL_MAX_ATTEMPTS:-3}
+      CUSTOMER_SOFT_BOUNCE_THRESHOLD: ${CUSTOMER_SOFT_BOUNCE_THRESHOLD:-3}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - retainai-models:/app/ml/models
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  analytics-snapshot:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    command: ["python", "-m", "app.services.analytics_snapshot_worker"]
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql+psycopg://retainai:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the ignored local .env file}@db:5432/retainai
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in the ignored local .env file}
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:80"
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ai"]
+    volumes:
+      - retainai-ollama:/root/.ollama
+
+volumes:
+  retainai-postgres:
+  retainai-models:
+  retainai-ollama:

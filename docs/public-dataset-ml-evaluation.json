@@ -1,0 +1,191 @@
+{
+  "report_type": "public_dataset_benchmark_evaluation",
+  "research_updated_at": "2026-12-06",
+  "status": "blocked_insufficient_temporal_coverage",
+  "evaluation_scope": "public_dataset_benchmark",
+  "business_customer_performance_assessed": false,
+  "dataset": {
+    "name": "UCI Online Retail II",
+    "source": "https://doi.org/10.24432/C5CG6D",
+    "source_page": "https://archive.ics.uci.edu/dataset/502/online+retail+ii",
+    "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Chen, D. (2012). Online Retail II [Dataset]. UCI Machine Learning Repository.",
+    "raw_source_date_range": {
+      "first": "2009-12-01",
+      "last": "2011-12-09"
+    },
+    "prepared_file": "ml/datasets/uci_online_retail_ii_churn.csv",
+    "prepared_sha256": "CCF9F7F72580A249A6E4C2929AAEDE2386549E331F8C57DA7980B5E1614963FF",
+    "source_archive_file": "ml/datasets/online_retail_ii.zip",
+    "source_archive_sha256": "572E36277C2390FBFDE10664750731E0A86F55E33470D91919085F0408E67BFB",
+    "prepared_rows": 43010,
+    "prepared_observation_dates": 10,
+    "prepared_observation_date_range": {
+      "first": "2010-12-01",
+      "last": "2011-09-01"
+    },
+    "target_definition": "Derived benchmark label: no positive, non-cancellation purchase during the complete 90 days after observed_at. This is not a source-provided churn label.",
+    "demonstration_only": true
+  },
+  "protocol": {
+    "feature_lookback_days": 365,
+    "label_horizon_days": 90,
+    "partitions": [
+      "fit",
+      "selection",
+      "calibration",
+      "final_test"
+    ],
+    "random_seed": 42,
+    "boundary_dates_utc": {
+      "selection_start": "2011-04-01",
+      "calibration_start": "2011-06-01",
+      "final_test_start": "2011-08-01"
+    },
+    "purged_partition_rows": {
+      "fit": 8497,
+      "selection": 0,
+      "calibration": 0,
+      "final_test": 8672
+    },
+    "trainer_rejection": "The label-horizon purges leave an empty chronological partition; provide more widely spaced observed_at dates."
+  },
+  "dataset_eligibility_floor": {
+    "required_unchanged_rules": {
+      "feature_lookback_days": 365,
+      "label_horizon_days": 90,
+      "chronological_partitions": 4,
+      "purge_between_adjacent_partitions_days": 90
+    },
+    "theoretical_minimum_raw_history_days": 905,
+    "qualification": "Approximate lower bound from the current 40/20/20/20 date-boundary scheme: 365 days of feature history + 90 days of label follow-up + about 450 eligible observation days so the 20% selection/calibration and calibration/test gaps can each span 90 days. This is not sufficient by itself; each partition must also contain enough labeled examples and both classes."
+  },
+  "ranked_dataset_comparison": [
+    {
+      "rank": 1,
+      "dataset": "WSDM - KKBox's Churn Prediction Challenge",
+      "source": "https://www.kaggle.com/competitions/kkbox-churn-prediction-challenge",
+      "rules": "https://www.kaggle.com/competitions/kkbox-churn-prediction-challenge/rules",
+      "dataset_size": "Not verifiable without access to the competition data page.",
+      "date_range": "Not verified from accessible official material.",
+      "customer_identifiers": "Not verified without the data files.",
+      "target": "The challenge is described as churn prediction; exact label construction and timing were not available for verification.",
+      "license_and_permissions": "No separate open-data license was verified. The actual competition rules were not readable anonymously, so permitted use beyond the accepted competition terms is unknown.",
+      "download_requirements": "The official data page says users must sign in or register to accept the competition rules before download. No account was used and no data was downloaded.",
+      "protocol_fit": "Cannot be established until the rules, actual files, date coverage, identifiers, and label horizon are reviewed.",
+      "decision": "Promising target semantics, but blocked on access, terms, and temporal verification."
+    },
+    {
+      "rank": 2,
+      "dataset": "UCI Online Retail II",
+      "source": "https://archive.ics.uci.edu/dataset/502/online+retail+ii",
+      "dataset_size": "1,067,371 source transactions; official workbook download is 43.5 MB.",
+      "date_range": "2009-12-01 through 2011-12-09.",
+      "customer_identifiers": "CustomerID is present but has missing values.",
+      "target": "No source-provided churn target. The local preparation derives a 90-day no-purchase label.",
+      "license_and_permissions": "CC BY 4.0; attribution required.",
+      "download_requirements": "Direct public ZIP download from UCI; no paid service or account required.",
+      "protocol_fit": "Fails: after the 365-day feature lookback and fully observed 90-day label, the local prepared data has only ten monthly dates (2010-12-01 through 2011-09-01). The current purges leave selection and calibration empty.",
+      "decision": "Best verified open-license purchase-history source, but insufficient time coverage."
+    },
+    {
+      "rank": 3,
+      "dataset": "dunnhumby The Complete Journey",
+      "source": "https://www.dunnhumby.com/source-files/",
+      "dataset_size": "2,500 frequent-shopper households and millions of transaction rows; exact row count is not stated on the source-files page.",
+      "date_range": "Two years of household transactions; exact calendar endpoints are not stated on the source-files page.",
+      "customer_identifiers": "Household-level identifiers and direct-marketing contact history for select households.",
+      "target": "No churn target documented; would need a derived inactivity label.",
+      "license_and_permissions": "The public source-files page does not state a data license. Verify the applicable download/user-guide terms before use.",
+      "download_requirements": "Available through the dunnhumby Source Files page; large-file download and user guide are noted.",
+      "protocol_fit": "Fails the approximate 905-day minimum history before considering class counts; the described two-year coverage is too short.",
+      "decision": "Strong purchase-activity semantics, but too short and permissions need verification."
+    },
+    {
+      "rank": 4,
+      "dataset": "84.51 Complete Journey via CRAN completejourney",
+      "source": "https://cran.r-project.org/web/packages/completejourney/",
+      "details": "https://cran.r-project.org/web/packages/completejourney/vignettes/completejourney.html",
+      "dataset_size": "2,469 households; 1,469,307 full transaction rows.",
+      "date_range": "One year; calendar endpoints are not specified in the accessed package documentation.",
+      "customer_identifiers": "household_id; transaction_timestamp is supplied.",
+      "target": "No churn target; purchase-inactivity labels would be derived.",
+      "license_and_permissions": "CRAN package metadata lists CC0. The package identifies the original 84.51 Complete Journey source; review original-source terms if using that source directly.",
+      "download_requirements": "Free CRAN R package; the full transaction table is retrieved with get_transactions() from its source repository.",
+      "protocol_fit": "Fails: one year cannot supply the 365-day history, 90-day future label, and four purged chronological periods.",
+      "decision": "Easy, permissively licensed research option, but far too short."
+    },
+    {
+      "rank": 5,
+      "dataset": "Open University Learning Analytics Dataset (OULAD)",
+      "source": "https://doi.org/10.1038/sdata.2017.171",
+      "data_record": "https://doi.org/10.6084/m9.figshare.5081998.v1",
+      "dataset_size": "22 courses, 32,593 students, and 10,655,280 daily VLE interaction summaries in the associated paper; Figshare ZIP is 46.75 MB.",
+      "date_range": "Course presentations start in February and October; exact first/last event dates were not verified from the accessible metadata.",
+      "customer_identifiers": "Student/course identifiers; this is education data, not customer data.",
+      "target": "Assessment results and course outcomes; not commercial customer churn.",
+      "license_and_permissions": "The associated paper states CC BY 4.0 for the dataset, while the Figshare API record has no license value. Confirm the dataset-level permission before redistribution or reuse.",
+      "download_requirements": "Public Figshare ZIP; no sign-in indicated. The Open University dataset host was unavailable to this research session.",
+      "protocol_fit": "Fails domain fit: daily learning interactions and student outcomes do not represent purchases, support, or business churn; course presentation windows do not establish continuous 365-day customer history.",
+      "decision": "Reputable research dataset and useful attrition analogue, but not suitable for this customer churn benchmark."
+    },
+    {
+      "rank": 6,
+      "dataset": "Yelp Open Dataset",
+      "source": "https://business.yelp.com/data/resources/open-dataset/",
+      "dataset_size": "6,990,280 reviews and 150,346 businesses across 11 metropolitan areas; JSON archive is 4.35 GB compressed and 8.65 GB uncompressed.",
+      "date_range": "The official landing page does not state date endpoints; not verified without inspecting the download.",
+      "customer_identifiers": "The archive includes JSON documentation, but its exact user-ID field/count was not verified without inspecting the download; review activity is not purchasing.",
+      "target": "No customer churn target; review inactivity would be a different engagement proxy.",
+      "license_and_permissions": "Official page describes the subset as intended for educational use; it does not establish a general-purpose commercial data license.",
+      "download_requirements": "Direct public JSON ZIP; multi-gigabyte download.",
+      "protocol_fit": "Not suitable: reviews are not customer purchase or subscription activity, no transaction/spend label exists, and calendar coverage was not verified.",
+      "decision": "Potentially long user activity histories, but wrong activity semantics and restrictive/unclear use scope."
+    }
+  ],
+  "additional_candidates_considered": [
+    {
+      "dataset": "Brazilian E-Commerce Public Dataset by Olist",
+      "source": "https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce",
+      "dataset_size": "100,000 real, anonymized orders.",
+      "date_range": "2016 through 2018, according to the dataset publisher's description.",
+      "customer_identifiers": "Customer identifiers are part of the published order schema.",
+      "target": "No churn target; order inactivity would need to be derived.",
+      "license_and_permissions": "Kaggle dataset metadata reports CC BY-NC-SA 4.0. The non-commercial/share-alike conditions may not permit commercial RetainAI use without separate permission.",
+      "download_requirements": "Kaggle-hosted free listing; its metadata marks the download as requiring subscription/access. No data was downloaded.",
+      "protocol_fit": "Fails: the published 2016-2018 span is about two years, below the approximate 905-day lower bound for this protocol, and has no native churn label.",
+      "decision": "Additional license-described near-miss; not eligible for this evaluation."
+    }
+  ],
+  "model_version": null,
+  "metrics": {
+    "status": "not_computed",
+    "reason": "The existing 90-day-purged protocol leaves selection and calibration empty. No model was trained and no evaluation metrics are reported.",
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "pr_auc": null,
+    "roc_auc": null,
+    "confusion_matrix": null
+  },
+  "preferred_dataset_check": {
+    "name": "KKBox Churn Prediction Challenge",
+    "source": "https://www.kaggle.com/competitions/kkbox-churn-prediction-challenge",
+    "status": "not_used",
+    "anonymous_access_evidence": "The official data page displayed: 'Please sign in or register to accept the rules.' The rules page failed to load anonymously and the data resources returned HTTP 403.",
+    "terms_verified": false,
+    "reason": "No authenticated account was used, so the competition rules, data license, and permissions for evaluation outside the competition could not be verified. No data was downloaded or used."
+  },
+  "limitations": [
+    "The public UCI source covers about two years; after requiring a complete 365-day feature history and 90-day future label window, the prepared dataset has only ten monthly observation dates.",
+    "The current fractional split needs approximately 905 raw-history days as a theoretical minimum for the 365-day lookback, 90-day label follow-up, and 90-day inter-partition purge gaps; meaningful class-bearing partitions require more.",
+    "The deterministic time split has zero eligible selection rows and zero eligible calibration rows after the 90-day purges.",
+    "The source represents one UK giftware retailer; it is not representative of RetainAI business customers.",
+    "Event and support-ticket features are absent from this source and remain missing in the prepared file.",
+    "The churn target is derived from later purchases, not an original customer cancellation label.",
+    "No ranked alternative was selected: the candidates either lack verified access/permissions, have insufficient temporal coverage, or do not represent customer purchase/churn activity. The additional Olist dataset is also too short and has a non-commercial license condition.",
+    "This report contains no model version or performance metrics because producing them would violate the configured evaluation protocol."
+  ],
+  "interpretation": "Public-data benchmark attempt only. It is not RetainAI business-customer performance."
+}
